@@ -72,9 +72,12 @@ inline std::string Marker(Flags flags) {
 /// SPARTAN_AMD_PATHS_OFF, read once; the marker goes to stdout (last_run.log) the first time.
 inline Flags Current() {
     static const Flags flags = [] {
-        // 5600GT build: AMD shader extensions off unless the variable says otherwise
+        // spartanport 5600GT build: this build only targets the Ryzen 5 5600GT (Vega 7), so both
+        // AMD-only paths (mixed attachment samples and the shader extensions) are left out unless
+        // SPARTAN_AMD_PATHS_OFF says otherwise (SPARTAN_AMD_PATHS_OFF=none restores the stock AMD
+        // paths).
         const char* env = std::getenv("SPARTAN_AMD_PATHS_OFF");
-        const Flags parsed = env ? Parse(env) : Flags{.mixed = false, .shaderext = true};
+        const Flags parsed = env ? Parse(env) : Flags{.mixed = true, .shaderext = true};
         if (parsed.Any()) {
             std::printf("%s\n", Marker(parsed).c_str());
         }
