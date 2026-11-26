@@ -72,7 +72,9 @@ inline std::string Marker(Flags flags) {
 /// SPARTAN_AMD_PATHS_OFF, read once; the marker goes to stdout (last_run.log) the first time.
 inline Flags Current() {
     static const Flags flags = [] {
-        const Flags parsed = Parse(std::getenv("SPARTAN_AMD_PATHS_OFF"));
+        // 5600GT build: AMD shader extensions off unless the variable says otherwise
+        const char* env = std::getenv("SPARTAN_AMD_PATHS_OFF");
+        const Flags parsed = env ? Parse(env) : Flags{.mixed = false, .shaderext = true};
         if (parsed.Any()) {
             std::printf("%s\n", Marker(parsed).c_str());
         }
